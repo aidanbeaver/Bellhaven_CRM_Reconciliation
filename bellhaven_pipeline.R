@@ -230,69 +230,23 @@ extract_records <- function(response) {
 # RETRIEVE CRM ACCOUNTS
 
 
+# RETRIEVE CRM ACCOUNTS
+
 get_crm_accounts <- function() {
   
   message("Retrieving CRM accounts...")
   
-  # Retrieve CRM response
+  # Retrieve first page
   response <- api_get("accounts")
   
-  # Extract account records from the data field
-  if (is.null(response$data)) {
-    stop("CRM response does not contain account data.")
-  }
+  # DEBUG: Inspect actual API response
+  message("CRM API response structure:")
+  str(response, max.level = 4)
   
-  # Convert the list of accounts into a data frame
-  accounts <- if (is.data.frame(response$data)) {
-    response$data
-  } else {
-    do.call(
-      rbind,
-      lapply(response$data, function(x) {
-        as.data.frame(x, stringsAsFactors = FALSE)
-      })
-    )
-  }
-  
-  # CRM uses account_id instead of id
-  if ("account_id" %in% names(accounts) &&
-      !"id" %in% names(accounts)) {
-    accounts$id <- accounts$account_id
-  }
-  
-  # Verify required fields
-  required_fields <- c("id", "name")
-  
-  missing_fields <- setdiff(
-    required_fields,
-    names(accounts)
-  )
-  
-  if (length(missing_fields) > 0) {
-    stop(
-      paste(
-        "Missing required CRM fields:",
-        paste(missing_fields, collapse = ", ")
-      )
-    )
-  }
-  
-  message(
-    "Successfully retrieved ",
-    nrow(accounts),
-    " CRM accounts."
-  )
-  
-  return(accounts)
-}
-
-  
-  cat("\nRetrieving CRM accounts...\n")
-  
-  response <- api_get("accounts")
-  
+  # Extract account records
   records <- extract_records(response)
   
+  # Retrieve additional pages if available
   if (!is.null(response$total_pages)) {
     
     total_pages <- as.integer(response$total_pages)
@@ -306,22 +260,33 @@ get_crm_accounts <- function() {
           query = list(page = page)
         )
         
-        records <- c(
-          records,
-          extract_records(page_response)
-        )
+        page_records <- extract_records(page_response)
+        
+        records <- c(records, page_records)
       }
     }
   }
   
-  accounts <- bind_rows(
-    lapply(records, as_tibble)
+  # Convert records into a data frame
+  accounts <- dplyr::bind_rows(
+    lapply(records, tibble::as_tibble)
   )
   
   if (nrow(accounts) == 0) {
     stop("No CRM accounts found.")
   }
   
+  # Display actual field names
+  message("CRM fields detected:")
+  print(names(accounts))
+  
+  # Map alternative account ID field if present
+  if ("account_id" %in% names(accounts) &&
+      !"id" %in% names(accounts)) {
+    accounts$id <- accounts$account_id
+  }
+  
+  # Validate required fields
   required <- c("id", "name", "parent_id")
   
   missing <- setdiff(required, names(accounts))
@@ -333,11 +298,15 @@ get_crm_accounts <- function() {
     )
   }
   
+  # Save retrieved CRM accounts
   write.csv(accounts, CRM_FILE, row.names = FALSE)
   
-  cat("CRM accounts retrieved:", nrow(accounts), "\n")
+  message(
+    "CRM accounts retrieved: ",
+    nrow(accounts)
+  )
   
-  accounts
+  return(accounts)
 }
 
 
