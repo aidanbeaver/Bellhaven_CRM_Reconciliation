@@ -229,7 +229,63 @@ extract_records <- function(response) {
 
 # RETRIEVE CRM ACCOUNTS
 
+
 get_crm_accounts <- function() {
+  
+  message("Retrieving CRM accounts...")
+  
+  # Retrieve CRM response
+  response <- api_get("accounts")
+  
+  # Extract account records from the data field
+  if (is.null(response$data)) {
+    stop("CRM response does not contain account data.")
+  }
+  
+  # Convert the list of accounts into a data frame
+  accounts <- if (is.data.frame(response$data)) {
+    response$data
+  } else {
+    do.call(
+      rbind,
+      lapply(response$data, function(x) {
+        as.data.frame(x, stringsAsFactors = FALSE)
+      })
+    )
+  }
+  
+  # CRM uses account_id instead of id
+  if ("account_id" %in% names(accounts) &&
+      !"id" %in% names(accounts)) {
+    accounts$id <- accounts$account_id
+  }
+  
+  # Verify required fields
+  required_fields <- c("id", "name")
+  
+  missing_fields <- setdiff(
+    required_fields,
+    names(accounts)
+  )
+  
+  if (length(missing_fields) > 0) {
+    stop(
+      paste(
+        "Missing required CRM fields:",
+        paste(missing_fields, collapse = ", ")
+      )
+    )
+  }
+  
+  message(
+    "Successfully retrieved ",
+    nrow(accounts),
+    " CRM accounts."
+  )
+  
+  return(accounts)
+}
+
   
   cat("\nRetrieving CRM accounts...\n")
   
