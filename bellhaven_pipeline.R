@@ -560,45 +560,33 @@ normalize_city <- function(x) {
 
 # IDENTIFY BELLHAVEN PARENT
 
+# IDENTIFY BELLHAVEN PARENT
+
 identify_bellhaven_parent <- function(accounts) {
   
   parent_id <- "0015QAPLGS3FVYEEEM"
   
-  cat("\nCHECKING FOR BELLHAVEN PARENT:\n")
+  parent <- accounts %>%
+    filter(
+      trimws(as.character(account_id)) == parent_id
+    )
   
-  cat("\nAvailable CRM columns:\n")
-  print(names(accounts))
+  if (nrow(parent) != 1) {
+    stop(
+      "Expected one Bellhaven parent account, found ",
+      nrow(parent)
+    )
+  }
   
-  cat("\nDoes the parent ID exist?\n")
-  
-  print(
-    accounts %>%
-      filter(
-        as.character(id) == parent_id |
-          as.character(account_id) == parent_id
-      ) %>%
-      select(any_of(c("id", "account_id", "name", "parent_id")))
-  )
-  
-  cat("\nAll Bellhaven-related accounts:\n")
+  cat("\nBellhaven parent account identified:\n")
   
   print(
-    accounts %>%
-      filter(
-        str_detect(
-          str_to_lower(paste(name, parent_name)),
-          "bellhaven"
-        )
-      ) %>%
-      select(any_of(c(
-        "id", "account_id", "name",
-        "parent_id", "parent_name"
-      )))
+    parent %>%
+      select(id, account_id, name, parent_id)
   )
   
-  stop("Diagnostic complete. Review the account list above.")
+  return(parent_id)
 }
-
 
 # MATCHING ENGINE
 
