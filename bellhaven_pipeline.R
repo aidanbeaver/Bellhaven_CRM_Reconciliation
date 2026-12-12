@@ -1,4 +1,4 @@
-setwd ("/Users/aidanbeaver/Desktop/bellhaven")
+setwd(getwd())
 rm(list = ls())
 cat("\014")
 
