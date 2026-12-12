@@ -564,21 +564,39 @@ identify_bellhaven_parent <- function(accounts) {
   
   parent_id <- "0015QAPLGS3FVYEEEM"
   
-  parent <- accounts %>%
-    filter(as.character(id) == parent_id)
+  cat("\nCHECKING FOR BELLHAVEN PARENT:\n")
   
-  if (nrow(parent) != 1) {
-    stop("Could not find the Bellhaven Senior Living parent account in CRM.")
-  }
+  cat("\nAvailable CRM columns:\n")
+  print(names(accounts))
   
-  cat("\nIdentified Bellhaven parent account:\n")
+  cat("\nDoes the parent ID exist?\n")
   
   print(
-    parent %>%
-      select(id, name, parent_id)
+    accounts %>%
+      filter(
+        as.character(id) == parent_id |
+          as.character(account_id) == parent_id
+      ) %>%
+      select(any_of(c("id", "account_id", "name", "parent_id")))
   )
   
-  return(as.character(parent$id[1]))
+  cat("\nAll Bellhaven-related accounts:\n")
+  
+  print(
+    accounts %>%
+      filter(
+        str_detect(
+          str_to_lower(paste(name, parent_name)),
+          "bellhaven"
+        )
+      ) %>%
+      select(any_of(c(
+        "id", "account_id", "name",
+        "parent_id", "parent_name"
+      )))
+  )
+  
+  stop("Diagnostic complete. Review the account list above.")
 }
 
 
