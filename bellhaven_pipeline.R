@@ -560,33 +560,23 @@ normalize_city <- function(x) {
 
 # IDENTIFY BELLHAVEN PARENT
 
-# IDENTIFY BELLHAVEN PARENT
-
 identify_bellhaven_parent <- function(accounts) {
   
-  cat("\nCHECKING PARENT ACCOUNT IDS:\n")
+  parent_id <- "0015QAPLGS3FVYEEEM"
   
-  parent_rows <- accounts %>%
+  parent <- accounts %>%
     filter(
-      str_detect(
-        str_to_lower(as.character(name)),
-        "bellhaven senior"
-      )
+      trimws(as.character(id)) == parent_id
     )
   
-  print(
-    parent_rows %>%
-      select(any_of(c("id", "account_id", "name", "parent_id")))
-  )
-  
-  cat("\nExact ID values:\n")
-  
-  if (nrow(parent_rows) > 0) {
-    dput(as.character(parent_rows$id))
-    dput(as.character(parent_rows$account_id))
+  if (nrow(parent) != 1) {
+    stop("Bellhaven parent account not found or duplicated.")
   }
   
-  stop("Parent ID diagnostic complete.")
+  cat("\nBellhaven parent identified:\n")
+  print(parent %>% select(id, name, parent_id))
+  
+  return(parent_id)
 }
 
 # MATCHING ENGINE
