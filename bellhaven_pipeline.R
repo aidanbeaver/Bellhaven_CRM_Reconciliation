@@ -560,21 +560,38 @@ normalize_city <- function(x) {
 
 # IDENTIFY BELLHAVEN PARENT
 
+
 identify_bellhaven_parent <- function(accounts) {
   
-  parent <- accounts %>%
+  # Find all CRM accounts with "Bellhaven" in the name
+  candidates <- accounts %>%
     filter(
-      str_to_lower(str_squish(name)) ==
-        "bellhaven senior living"
+      str_detect(
+        str_to_lower(name),
+        "bellhaven"
+      )
     )
   
-  if (nrow(parent) != 1) {
+  # Print possible parent accounts for inspection
+  cat("\nCRM ACCOUNTS CONTAINING BELLHAVEN:\n")
+  
+  print(
+    candidates %>%
+      select(
+        any_of(c("id", "name", "parent_id"))
+      )
+  )
+  
+  # Stop until the correct parent is identified
+  if (nrow(candidates) != 1) {
     stop(
-      "Could not uniquely identify Bellhaven Senior Living parent account."
+      "Found ",
+      nrow(candidates),
+      " Bellhaven accounts. Review the list above to identify the correct parent."
     )
   }
   
-  as.character(parent$id[1])
+  as.character(candidates$id[1])
 }
 
 
