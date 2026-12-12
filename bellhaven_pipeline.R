@@ -738,10 +738,7 @@ run_reconciliation <- function() {
   locations <- scrape_bellhaven()
   
   accounts <- get_crm_accounts()
-  
-  print("CRM API RESPONSE:")
-  print(httr::status_code(response))
-  print(httr::content(response, as = "text", encoding = "UTF-8"))
+
   
   parent_id <- identify_bellhaven_parent(accounts)
   
@@ -1444,12 +1441,3 @@ if ("report" %in% args) {
 }
 
 cat("\nBellhaven CRM pipeline finished.\n")
-
-# Running the Project
-source("bellhaven_pipeline.R")
-
-# Opens the review application
-run_review_app()
-
-#export decisions
-export_audit_report()
