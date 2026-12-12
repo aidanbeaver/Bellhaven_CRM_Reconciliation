@@ -583,17 +583,22 @@ identify_bellhaven_parent <- function(accounts) {
   )
   
   # Stop until the correct parent is identified
-  if (nrow(candidates) != 1) {
-    stop(
-      "Found ",
-      nrow(candidates),
-      " Bellhaven accounts. Review the list above to identify the correct parent."
-    )
+  identify_bellhaven_parent <- function(accounts) {
+    
+    parent_id <- "0015QAPLGS3FVYEEEM"
+    
+    parent <- accounts %>%
+      filter(as.character(id) == parent_id)
+    
+    if (nrow(parent) != 1) {
+      stop("Could not find the Bellhaven Senior Living parent account in CRM.")
+    }
+    
+    cat("\nIdentified Bellhaven parent account:\n")
+    print(parent %>% select(id, name, parent_id))
+    
+    return(as.character(parent$id[1]))
   }
-  
-  as.character(candidates$id[1])
-}
-
 
 # MATCHING ENGINE
 
