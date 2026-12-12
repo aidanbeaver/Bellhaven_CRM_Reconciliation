@@ -714,6 +714,10 @@ run_reconciliation <- function() {
   
   accounts <- get_crm_accounts()
   
+  print("CRM API RESPONSE:")
+  print(httr::status_code(response))
+  print(httr::content(response, as = "text", encoding = "UTF-8"))
+  
   parent_id <- identify_bellhaven_parent(accounts)
   
   proposals <- list()
